@@ -9,6 +9,7 @@ import { FamilyGrid } from "@/components/FamilyGrid";
 import { JointDemo } from "@/components/JointDemo";
 import { Logo } from "@/components/Logo";
 import { PageHeader } from "@/components/PageHeader";
+import { PipeSizeSlider } from "@/components/PipeSizeSlider";
 import { PrintButton } from "@/components/PrintButton";
 import { ProductExplorer } from "@/components/ProductExplorer";
 import { Section } from "@/components/Section";
@@ -17,6 +18,7 @@ import { SpecTable, hasFootnoteMarks } from "@/components/SpecTable";
 import { pageMetadata } from "@/lib/metadata";
 import { productPage, type Drawing } from "@/lib/product-pages";
 import { siteUrl } from "@/lib/site";
+import { sizeStops } from "@/lib/size-finder";
 
 export const dynamicParams = false;
 
@@ -151,6 +153,18 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
           className="no-print bg-sunk/50"
         >
           <JointDemo className="mx-auto max-w-[760px]" />
+        </Section>
+      )}
+
+      {slug === "pipes" && (
+        <Section
+          id="pipe-in-3d"
+          eyebrow="See it in 3D"
+          title="Turn it, zoom in, change the size"
+          lede="Every published pipe, drawn from its own dimensions. Drag the pipe to turn it, then choose a size, strength class and length."
+          className="no-print"
+        >
+          <PipeSizeSlider stops={sizeStops()} />
         </Section>
       )}
 

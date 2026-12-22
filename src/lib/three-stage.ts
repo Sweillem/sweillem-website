@@ -19,6 +19,8 @@ export interface OrbitOptions {
   minPhi: number;
   maxPhi: number;
   fov?: number;
+  /** Closest and furthest camera distance, as a share of `radius` (default: no zoom). */
+  zoomRange?: [number, number];
   /** Idle drift in radians per second (0 for none). */
   drift?: number;
   /** Limits for theta, so a flat model is never seen edge-on. The idle drift then sways between them. */
@@ -44,6 +46,8 @@ export interface Stage {
   onFrame: (fn: ((dt: number) => boolean) | null) => void;
   /** Turn the view by a step (keyboard). */
   nudge: (dTheta: number, dPhi: number) => void;
+  /** Move the camera closer (factor < 1) or further away, within the orbit's zoom limits. */
+  zoom: (factor: number) => void;
   setReducedMotion: (reduce: boolean) => void;
   /** A soft round shadow on the floor, sized in scene units. */
   contactShadow: (width: number, depth: number) => THREE_NS.Mesh;
@@ -92,6 +96,9 @@ export function createStage(THREE: Three, canvas: HTMLCanvasElement, orbit: Orbi
   rim.position.set(-4, 2.5, -3);
   scene.add(rim);
 
+  const [minZoom, maxZoom] = orbit.zoomRange ?? [1, 1];
+  let radius = orbit.radius;
+  let toRadius = orbit.radius;
   let theta = orbit.theta;
   let phi = orbit.phi;
   let vTheta = 0;
@@ -122,7 +129,7 @@ export function createStage(THREE: Three, canvas: HTMLCanvasElement, orbit: Orbi
   };
   const place = () => {
     const s = Math.sin(phi);
-    camera.position.set(target.x + orbit.radius * s * Math.sin(theta), target.y + orbit.radius * Math.cos(phi), target.z + orbit.radius * s * Math.cos(theta));
+    camera.position.set(target.x + radius * s * Math.sin(theta), target.y + radius * Math.cos(phi), target.z + radius * s * Math.cos(theta));
     camera.lookAt(target);
   };
 
@@ -150,6 +157,10 @@ export function createStage(THREE: Three, canvas: HTMLCanvasElement, orbit: Orbi
       more = true;
     } else if (!reduce && orbit.drift && now - lastInput > IDLE_MS) {
       theta = driftStep(dt);
+      more = true;
+    }
+    if (Math.abs(toRadius - radius) > 1e-3) {
+      radius += (toRadius - radius) * (reduce ? 1 : 1 - Math.exp(-10 * Math.max(dt, 1 / 120)));
       more = true;
     }
     if (frameFn?.(dt)) more = true;
@@ -277,6 +288,11 @@ export function createStage(THREE: Three, canvas: HTMLCanvasElement, orbit: Orbi
         vTheta = dTheta * 0.1;
         vPhi = dPhi * 0.1;
       }
+      invalidate();
+    },
+    zoom(factor) {
+      lastInput = performance.now();
+      toRadius = Math.min(orbit.radius * maxZoom, Math.max(orbit.radius * minZoom, toRadius * factor));
       invalidate();
     },
     onTap(objects, fn) {
