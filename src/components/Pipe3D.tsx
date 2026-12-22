@@ -8,9 +8,10 @@ import { useTheme } from "@/lib/theme";
 import { ModelCanvas } from "./ModelCanvas";
 
 // The size finder's pipe in 3D: a glazed vitrified clay pipe built from its
-// published outer and inner diameter and its longest published length, lying
+// published outer and inner diameter and a published length, lying
 // on a 100 mm floor grid (bold every 500 mm). The camera is fixed for the
-// whole range, so a size change shows its true difference (M10 pipe tween).
+// whole range, so a size change shows its true difference (M10 pipe tween), until the
+// visitor zooms.
 
 const GLAZE = "#6e3820";
 const BORE = "#2a1610";
@@ -35,7 +36,7 @@ interface Parts {
   shape: Shape;
 }
 
-const ORBIT = { target: [0, 0.5, 0] as [number, number, number], radius: 5.1, theta: 0.62, phi: 1.12, minPhi: 0.3, maxPhi: 1.5, fov: 32, drift: 0.18 };
+const ORBIT = { target: [0, 0.5, 0] as [number, number, number], radius: 5.1, theta: 0.62, phi: 1.12, minPhi: 0.3, maxPhi: 1.5, fov: 32, drift: 0.18, zoomRange: [0.4, 1.1] as [number, number] };
 
 export function Pipe3D({ d1, d3, length, label, onFail, className }: { d1: number; d3: number; length: number; label: string; onFail: () => void; className?: string }) {
   const [stage, setStage] = useState<Stage | null>(null);

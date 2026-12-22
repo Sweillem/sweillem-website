@@ -66,7 +66,7 @@ export function FamilySizeViewer({ family }: { family: ViewerFamily }) {
     setSize(best?.size ?? null);
   };
 
-  const swap = reduce ? { initial: false as const } : { initial: { opacity: 0, y: 6 }, animate: { opacity: 1, y: 0 }, transition: { duration: duration.base, ease: ease.glaze } };
+  const swap = reduce ? { initial: false as const, animate: { opacity: 1, y: 0 }, transition: { duration: 0 } } : { initial: { opacity: 0, y: 6 }, animate: { opacity: 1, y: 0 }, transition: { duration: duration.base, ease: ease.glaze } };
   const last = sizes.length - 1;
   const crowded = sizes.length > 9;
   // "Enlarger and Reducer, Enlarger" reads twice: name the type alone when the family name holds it.

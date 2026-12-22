@@ -16,8 +16,8 @@ export interface PipeAtSize {
   /** Leading numbers for the drawing (mm). */
   d1: number;
   d3: number;
-  /** Longest published length (m), for the 3D model. */
-  length: number;
+  /** Every published length (m), shortest first, for the 3D model. */
+  lengths: number[];
   /** Published figures, label plus cell text (unit in the label). */
   figures: { key: string; label: string; value: string }[];
   /** The full row in the product explorer. */
@@ -81,7 +81,7 @@ function pipeAt(table: SpecTable, group: string, dn: number): PipeAtSize | null 
     const unit = columnUnit(col);
     return [{ key, label: unit ? `${label} (${unit})` : label, value }];
   });
-  return { strength: table.strength, title: tableTitle(table), d1, d3, length: Math.max(...lengths), figures, href: explorerHref("pipes", group, table.strength, String(dn)) };
+  return { strength: table.strength, title: tableTitle(table), d1, d3, lengths: [...new Set(lengths)].sort((a, b) => a - b), figures, href: explorerHref("pipes", group, table.strength, String(dn)) };
 }
 
 export function explorerHref(slug: string, group: string, strength: StrengthClass | null, size: string) {

@@ -128,6 +128,9 @@ export function PipeSizeSlider({ stops, initialDn = 300 }: { stops: SizeStop[]; 
   const [want, setWant] = useState<PipeClass>("N");
   const stop = stops[index];
   const pipe = stop.pipes.find((p) => p.strength === want) ?? stop.pipes[0];
+  // Keep the chosen length while the new size is made in it; otherwise show the longest.
+  const [wantLength, setWantLength] = useState<number | null>(null);
+  const length = pipe.lengths.find((l) => l === wantLength) ?? pipe.lengths.at(-1)!;
   const reduce = useReducedMotion();
   const [view, setView] = useState<"3d" | "flat">("3d");
   const [no3d, setNo3d] = useState(false);
@@ -143,7 +146,7 @@ export function PipeSizeSlider({ stops, initialDn = 300 }: { stops: SizeStop[]; 
 
   const last = stops.length - 1;
   const fill = `${(index / last) * 100}%`;
-  const swap = reduce ? { initial: false as const } : { initial: { opacity: 0, y: 6 }, animate: { opacity: 1, y: 0 }, transition: { duration: duration.base, ease: ease.glaze } };
+  const swap = reduce ? { initial: false as const, animate: { opacity: 1, y: 0 }, transition: { duration: 0 } } : { initial: { opacity: 0, y: 6 }, animate: { opacity: 1, y: 0 }, transition: { duration: duration.base, ease: ease.glaze } };
 
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start">
@@ -184,10 +187,10 @@ export function PipeSizeSlider({ stops, initialDn = 300 }: { stops: SizeStop[]; 
               <Pipe3D
                 d1={pipe.d1}
                 d3={pipe.d3}
-                length={pipe.length}
+                length={length}
                 onFail={() => setNo3d(true)}
                 className="h-full"
-                label={`3D model of the DN ${stop.dn} ${pipe.strength} class pipe on a 100 mm floor grid: outer ø ${pipe.d3} mm, inner ø ${pipe.d1} mm, ${pipe.length} m long.`}
+                label={`3D model of the DN ${stop.dn} ${pipe.strength} class pipe on a 100 mm floor grid: outer ø ${pipe.d3} mm, inner ø ${pipe.d1} mm, ${length} m long.`}
               />
             ) : (
               <PipeDrawing
@@ -200,7 +203,7 @@ export function PipeSizeSlider({ stops, initialDn = 300 }: { stops: SizeStop[]; 
           </div>
           <figcaption className="border-t border-line px-4 py-2.5 text-[13px] text-muted sm:px-6">
             {show3d
-              ? `To scale on a 100 mm grid, bold every 500 mm: ${pipe.d3} mm across and ${pipe.length} m long, the longest published length.`
+              ? `To scale on a 100 mm grid, bold every 500 mm: ${pipe.d3} mm across and ${length} m long.`
               : `End face to scale on a 100 mm grid. Dashed: DN ${largest.dn}, the largest size.`}
           </figcaption>
         </figure>
@@ -268,6 +271,21 @@ export function PipeSizeSlider({ stops, initialDn = 300 }: { stops: SizeStop[]; 
                 </label>
               );
             })}
+          </div>
+        </fieldset>
+
+        <fieldset className="grid gap-2.5">
+          <legend className="mb-2.5 font-mono text-xs font-medium tracking-[.12em] text-muted uppercase">Length</legend>
+          <div className="flex flex-wrap gap-2">
+            {pipe.lengths.map((l) => (
+              <label
+                key={l}
+                className="relative inline-flex min-h-11 cursor-pointer items-center rounded-full border border-line bg-surface px-4 text-sm font-semibold tabular-nums transition-colors duration-200 ease-glaze select-none hover:border-ink has-checked:border-brand has-checked:bg-brand has-checked:text-on-brand has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-maroon"
+              >
+                <input type="radio" name={`${uid}-length`} value={l} checked={l === length} onChange={() => setWantLength(l)} className="sr-only" />
+                {l} m
+              </label>
+            ))}
           </div>
         </fieldset>
 

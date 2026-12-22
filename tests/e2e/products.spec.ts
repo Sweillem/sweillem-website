@@ -225,3 +225,29 @@ test("the pipe and the tiled roof can be turned in 3D on /products", async ({ pa
   await tiles.getByRole("button", { name: "Put the tile back" }).click();
   await expect(tiles.getByRole("img", { name: /One tile is lifted out/ })).toHaveCount(0);
 });
+
+test("the Pipes page has the pipe in 3D, with size, length and zoom", async ({ page }) => {
+  await page.goto("/products/pipes");
+  const viewer = page.locator("#pipe-in-3d");
+  await viewer.scrollIntoViewIfNeeded();
+  await expect(viewer.getByRole("img", { name: /3D model of the DN 300 N class pipe.*2\.5 m long/ })).toBeVisible();
+
+  await viewer.getByText("2 m", { exact: true }).click();
+  await expect(viewer.getByRole("img", { name: /DN 300 N class pipe.*, 2 m long/ })).toBeVisible();
+
+  // The chosen length stays while the new size is made in it.
+  await viewer.getByRole("slider").press("ArrowRight");
+  await expect(viewer.getByRole("img", { name: /DN 350 N class pipe.*, 2 m long/ })).toBeVisible();
+
+  await viewer.getByRole("button", { name: "Zoom in" }).click();
+  await viewer.getByRole("button", { name: "Zoom out" }).click();
+});
+
+test("the size number shows with reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/products");
+  const number = page.locator("#size figure p span").first();
+  await number.scrollIntoViewIfNeeded();
+  await expect(number).toHaveText("300");
+  await expect(number).toHaveCSS("opacity", "1");
+});
