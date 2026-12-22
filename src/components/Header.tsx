@@ -48,7 +48,8 @@ export function Header({ mapData }: { mapData: MapData }) {
   useEffect(() => {
     const el = sentinelRef.current;
     if (!el) return;
-    const io = new IntersectionObserver(([entry]) => setStuck(!entry.isIntersecting));
+    // A busy page can deliver several entries at once, oldest first: only the last is current.
+    const io = new IntersectionObserver((entries) => setStuck(!entries.at(-1)!.isIntersecting));
     io.observe(el);
     return () => io.disconnect();
   }, []);

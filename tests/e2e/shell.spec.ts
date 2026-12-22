@@ -26,6 +26,30 @@ test.describe("header", () => {
     }).toPass();
   });
 
+  test("condenses when a busy page delivers the scroll late", async ({ page, isMobile }) => {
+    test.skip(isMobile, "desktop navigation");
+    // Hold every observer's entries until released, then hand them over in one batch, oldest first.
+    await page.addInitScript(() => {
+      const Native = window.IntersectionObserver;
+      const held: (() => void)[] = [];
+      let hold = true;
+      Object.assign(window, { release: () => ((hold = false), held.forEach((f) => f())) });
+      window.IntersectionObserver = class extends Native {
+        constructor(cb: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+          const queue: IntersectionObserverEntry[] = [];
+          super((entries, io) => (hold ? void queue.push(...entries) : cb(entries, io)), options);
+          held.push(() => queue.length && cb(queue, this));
+        }
+      };
+    });
+    await page.goto("/about");
+    await page.waitForTimeout(500);
+    await page.evaluate(() => window.scrollTo({ top: 600, behavior: "instant" }));
+    await page.waitForTimeout(500);
+    await page.evaluate(() => (window as unknown as { release: () => void }).release());
+    await expect(page.locator("header").first()).toHaveAttribute("data-stuck", "");
+  });
+
   test("every page lights up a main nav item", async ({ page, isMobile }) => {
     test.skip(isMobile, "desktop navigation");
     const nav = page.getByRole("navigation", { name: "Main" });
